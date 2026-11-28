@@ -67,6 +67,9 @@
 \protected\def\abntEEOC{Equal Employment Opportunity Commission}
 % NBR 6023:2018: endereços eletrônicos sem os sinais < > (o abntex2cite os inclui).
 \def\UrlLeft{}\def\UrlRight{}
+% O abntex2-alf.bst escapa "_", "%" e "#" dentro de \url{} ("ccivil\_03"); com o
+% pacote url (sem hyperref), a barra seria impressa. A barra invertida é descartada.
+\def\UrlSpecials{\do\ {\ }\do\\{}}
 
 % Sinal de menos (U+2212) usado nas tabelas geradas.
 \DeclareUnicodeCharacter{2212}{\ensuremath{-}}

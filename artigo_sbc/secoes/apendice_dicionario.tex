@@ -1,10 +1,12 @@
 \section{Dicionário de Dados}
 \label{ap:dicionario}
 
-A Tabela~\ref{tab:dicionario} descreve as variáveis dos microdados do ENEM usadas pelo artefato e as variáveis derivadas. Os nomes e as categorias seguem o dicionário de dados do INEP que acompanha os microdados de cada edição \cite{inep2022microdados}; nas variáveis do questionário socioeconômico, os textos das categorias foram condensados. Nas três edições, as faixas de renda da \texttt{Q006} são definidas no questionário por valores em reais que correspondem a múltiplos do salário mínimo vigente no ano, de modo que os valores em reais de uma mesma faixa diferem entre as edições. As variáveis \texttt{TP\_COR\_RACA}, \texttt{Q006}, \texttt{Q001}, \texttt{Q002}, \texttt{Q024} e \texttt{Q025} são os preditores do modelo, codificadas por \textit{One-Hot Encoding}; \texttt{TP\_COR\_RACA} e \texttt{Q006} são também os atributos protegidos da auditoria.
+A Tabela~\ref{tab:dicionario} descreve as variáveis dos microdados do ENEM usadas pelo artefato e as variáveis derivadas. Os nomes e as categorias seguem o dicionário de dados do INEP que acompanha os microdados de cada edição \cite{inep2022microdados}; nas variáveis do questionário socioeconômico, os textos das categorias foram condensados. Nas três edições, as faixas de renda da \texttt{Q006} são definidas por valores em reais que correspondem a múltiplos do salário mínimo do ano, de modo que os valores em reais de uma faixa diferem entre as edições.
 
 {\footnotesize
-\setlength{\LTcapwidth}{\textwidth}\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\textwidth}\setlength{\tabcolsep}{4pt}%
+\setlength{\aboverulesep}{0.1ex}\setlength{\belowrulesep}{0.25ex}% filetes mais justos: a tabela cabe em uma página
+\setlength{\LTpre}{2pt}\setlength{\LTpost}{0pt}% a Fonte fica a 3 pt do filete, como nas demais tabelas
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{5.9cm}}
 \caption{Dicionário de dados das variáveis de entrada e do alvo}\label{tab:dicionario}\\
 \toprule
@@ -33,10 +35,9 @@ A Tabela~\ref{tab:dicionario} descreve as variáveis dos microdados do ENEM usad
 \midrule
 \texttt{Q025} & Acesso à internet na residência & Categórica binária & A = não; B = sim \\
 \midrule
-NMG (derivada) & Nota Média Geral: média aritmética das cinco notas (Equação~\ref{eq:alvo}) & Numérica contínua & Calculada para os presentes nas quatro provas \\
+NMG (Nota Média Geral, derivada) & Média aritmética das cinco notas (Equação~\ref{eq:alvo}) & Numérica contínua & Calculada para os presentes nas quatro provas \\
 \midrule
 \texttt{target} ($Y$, derivada) & Desempenho igual ou superior à mediana da NMG da edição & Categórica binária & 1 = NMG $\geq$ mediana da edição; 0 = caso contrário \\
 \end{longtable}
 }
-\vspace{-6pt}
 \fonte{\fonteia, com base no dicionário de dados dos microdados do ENEM \cite{inep2022microdados}.}
