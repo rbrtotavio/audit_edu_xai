@@ -1,5 +1,5 @@
 # AuditEdu-XAI — manifesto de integridade SHA-256 (formato sha256sum)
-# Gerado em: 2026-11-09T14:00:23-03:00
+# Gerado em: 2026-11-28T12:40:26-03:00
 # Plataforma: Windows-11-10.0.26200-SP0
 # Python: 3.12.4
 # pandas: 2.3.3
@@ -41,7 +41,7 @@ a33a0cac3bfb072ad2d38ba98a56d770e3a4a79959718512b5ebe2ed459b2480  data/processed
 # models/xgboost_2021.joblib  128921 bytes
 f0d235397cabdf762d9ab801e1349e3ecf29a1fea41ba467e5e9e5f3004122b7  models/xgboost_2021.joblib
 #
-# --- data/outputs/*.parquet (19 arquivos) ---
+# --- data/outputs/*.parquet (22 arquivos) ---
 # data/outputs/app_benchmark.parquet  9751 bytes
 668cca7e319b992a1a8698146da0fb1ce171a0ff83d4e9c48155395679d11657  data/outputs/app_benchmark.parquet
 # data/outputs/bias_injection_runs.parquet  24913 bytes
@@ -56,12 +56,18 @@ e7c7f5ce8aa09457611901627f337a13be544db5bbe9b0f9ff0e3c313291f641  data/outputs/d
 d9c285b87ddccda509e989c4e9244f40cb6084daa26813121ff9e3bb46bf5cd1  data/outputs/fairness_metrics_2020.parquet
 # data/outputs/fairness_metrics_2021.parquet  26491 bytes
 c1686cc6ace5b2ae4a74295f76c01d57f00fe31ebb7f80ab95c4c96edc214751  data/outputs/fairness_metrics_2021.parquet
+# data/outputs/model_comparison.parquet  16086 bytes
+1dbad2c1a536f5a463e41bad851cd322be6532b8658a794b671eaaf87b787b47  data/outputs/model_comparison.parquet
 # data/outputs/model_metrics_2019.parquet  7425 bytes
 68465916369835a570a16dbaa5686b33427c6b9546f605f72b10ff2cf90dfdef  data/outputs/model_metrics_2019.parquet
 # data/outputs/model_metrics_2020.parquet  7425 bytes
 af465f4df5dbc4991712385b65076e9ba891a9b92db6c50b7db1c4a248dfed8a  data/outputs/model_metrics_2020.parquet
 # data/outputs/model_metrics_2021.parquet  7425 bytes
 c4d6f34baa1b3d9681d93621cabe6017ec08c6301e95a098ca612f5bb675811a  data/outputs/model_metrics_2021.parquet
+# data/outputs/sensitivity_ni_fairness_2020.parquet  31422 bytes
+0506ae572a824062a8e6fca4d0174621db972a7b16c45b0d058381dd45a8cd5c  data/outputs/sensitivity_ni_fairness_2020.parquet
+# data/outputs/sensitivity_ni_summary_2020.parquet  9232 bytes
+4bdf69d643958a5bf580415ce6620eb35dac52b3c8ad8c5842fe2a11edbb8128  data/outputs/sensitivity_ni_summary_2020.parquet
 # data/outputs/shap_feature_summary_2019.parquet  8638 bytes
 83d4774b916250e1bd026918be93b55fbf1342ecf26e14001e2ee06daa1787fe  data/outputs/shap_feature_summary_2019.parquet
 # data/outputs/shap_feature_summary_2020.parquet  8675 bytes

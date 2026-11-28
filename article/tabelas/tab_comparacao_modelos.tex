@@ -1,0 +1,28 @@
+% ARQUIVO GERADO AUTOMATICAMENTE por article/scripts/gerar_resultados.py
+% Fonte: data/outputs/*.parquet — NÃO EDITAR À MÃO.
+\begin{table}[htbp]
+\centering
+\caption{Desempenho e equidade de três algoritmos no conjunto de teste}
+\label{tab:comparacao_modelos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+ & & & & \multicolumn{2}{c}{\textbf{Raça/cor}} & \multicolumn{2}{c}{\textbf{Renda (Q006)}} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\textbf{Edição} & \textbf{Modelo} & \textbf{F1} & \textbf{AUC-ROC} & \textbf{Menor DI (grupo)} & \textbf{Alertas} & \textbf{Menor DI (faixa)} & \textbf{Alertas} \\
+\midrule
+2019 & XGBoost & 0,6736 & 0,7511 & 0,252 (Indígena) & 5 de 5 & 0,047 (B) & 5 de 16 \\
+ & Regressão Logística & 0,6774 & 0,7526 & 0,191 (Indígena) & 5 de 5 & 0,035 (A) & 5 de 16 \\
+ & Random Forest & 0,6775 & 0,7492 & 0,297 (Indígena) & 5 de 5 & 0,051 (B) & 5 de 16 \\
+\midrule
+2020 & XGBoost & 0,6751 & 0,7475 & 0,169 (Indígena) & 5 de 5 & 0,072 (A) & 5 de 16 \\
+ & Regressão Logística & 0,6742 & 0,7499 & 0,168 (Indígena) & 5 de 5 & 0,027 (A) & 5 de 16 \\
+ & Random Forest & 0,6745 & 0,7417 & 0,305 (Indígena) & 5 de 5 & 0,077 (B) & 5 de 16 \\
+\midrule
+2021 & XGBoost & 0,6769 & 0,7480 & 0,337 (Preta) & 5 de 5 & 0,044 (A) & 5 de 16 \\
+ & Regressão Logística & 0,6761 & 0,7484 & 0,316 (Preta) & 5 de 5 & 0,013 (A) & 5 de 16 \\
+ & Random Forest & 0,6858 & 0,7459 & 0,379 (Preta) & 5 de 5 & 0,055 (B) & 5 de 16 \\
+\bottomrule
+\end{tabular}}
+\fonte{\elaboradopor{} a partir de \texttt{model\_comparison.parquet}. Mesma partição treino/teste, mesma codificação \textit{One-Hot} e mesma busca em grade com validação cruzada ($k=5$, AUC-ROC) para os três modelos; a linha do XGBoost corresponde ao modelo de produção. Alertas: subgrupos com DI $<$ 0,8, dentre os distintos do grupo de referência.}
+\end{table}

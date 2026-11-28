@@ -1,7 +1,7 @@
 % =============================================================================
 % Artigo científico (template SBC) derivado da monografia em ../article/.
 % Compilação (pdflatex):
-%   pdflatex main && bibtex main && pdflatex main && pdflatex main
+%   pdflatex main && bibtex main && pdflatex main && pdflatex main && pdflatex main
 % Tabelas e figuras de resultados são reutilizadas de ../article/ (geradas por
 % ../article/scripts/gerar_resultados.py a partir de data/outputs/*.parquet).
 % =============================================================================
@@ -14,11 +14,59 @@
 \usepackage{graphicx,url}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{longtable}
 \usepackage{amsmath,amssymb}
 \usepackage{tikz}
 \usetikzlibrary{positioning, arrows.meta, fit, backgrounds, shapes.geometric}
 % hyperref omitido: com o sbc-template.sty, gera erro "Undefined control
 % sequence \normalsfcodes" no TeX Live 2026.
+
+% Citações autor-data (ABNT NBR 10520:2023) e referências (ABNT NBR 6023:2018),
+% em lugar do padrão SBC entre colchetes (retorno nº 02 da orientadora, item 9).
+% O pacote abntex2cite (opção alf) com o estilo abntex2-alf.bst funciona com
+% pdflatex e sem hyperref; carregado depois do sbc-template, substitui a lista
+% de referências do template. \cite{} gera "(Autor, ano)" e \citeonline{},
+% "Autor (ano)". Referências alinhadas à esquerda (bibleftalign), como pede a
+% NBR 6023:2018.
+\usepackage[alf,bibleftalign]{abntex2cite}
+% NBR 10520:2023: nas chamadas entre parênteses, o sobrenome do autor passa a
+% ser grafado em maiúsculas e minúsculas, como no texto corrido, com os autores
+% separados por ponto e vírgula: "(Hardt; Price; Srebro, 2016)". O abntex2cite
+% (v1.9.7, 2018) usa maiúsculas nessa chamada (padrão da NBR 10520:2002). Aqui a
+% forma do texto corrido ("Hardt, Price e Srebro") é convertida para a chamada
+% entre parênteses trocando ", " e " e " por "; " (só no nível externo: nomes de
+% entidades, protegidos por chaves no .bbl, não são alterados).
+\usepackage{xstring}
+\makeatletter
+\let\ABCIrefinfoORIG\abntrefinfo
+\renewcommand{\abntrefinfo}[3]{%
+  \noexpandarg
+  \StrSubstitute{#1}{, }{; }[\ABCI@tmpA]%
+  \expandafter\StrSubstitute\expandafter{\ABCI@tmpA}{ e }{; }[\ABCI@tmpB]%
+  \def\ABCI@call{\ABCIrefinfoORIG{#1}}%
+  \expandafter\ABCI@call\expandafter{\ABCI@tmpB}{#3}}
+\makeatother
+% NBR 6023:2018 x NBR 10520:2023 (parecer nº 09, I3): na lista de referências, o
+% nome de entidade coletiva vai em MAIÚSCULAS ("INSTITUTO NACIONAL DE ESTUDOS
+% [...]"); na chamada, em maiúsculas e minúsculas ("(Instituto Nacional de
+% Estudos [...], 2022)"). O abntex2-alf.bst usa o mesmo campo author nos dois
+% lugares, e nomes de entidade entre chaves não têm a caixa alterada. Por isso,
+% no .bib, o autor-entidade é escrito como
+%   author = {{\abntentidade{FORMA DA LISTA}{Forma da chamada}}}
+% A macro é \protected (e-TeX): não se expande nos \write do abntex2cite, que
+% grava o rótulo da chamada no .aux, e só é resolvida ao ser composta. Dentro
+% da lista de referências (thebibliography) imprime o 1º argumento; fora dela,
+% o 2º. Como a ordenação do BibTeX (purify$) lê o 1º argumento antes do 2º, a
+% entrada é ordenada pela forma da lista (por exemplo, UNITED STATES em "U").
+\newif\ifABCIinbib
+\protected\def\abntentidade#1#2{\ifABCIinbib#1\else#2\fi}
+\AddToHook{env/thebibliography/begin}{\ABCIinbibtrue}
+% Órgão subordinado, que fica em maiúsculas e minúsculas na lista ("UNITED STATES.
+% Equal Employment [...]"): o change.case$ do BibTeX converte o texto dentro de
+% \abntentidade, mas não o nome de uma macro; por isso o órgão vai numa macro.
+\protected\def\abntEEOC{Equal Employment Opportunity Commission}
+% NBR 6023:2018: endereços eletrônicos sem os sinais < > (o abntex2cite os inclui).
+\def\UrlLeft{}\def\UrlRight{}
 
 % Sinal de menos (U+2212) usado nas tabelas geradas.
 \DeclareUnicodeCharacter{2212}{\ensuremath{-}}
@@ -30,8 +78,16 @@
 \newcommand{\nota}[1]{\par\vspace{1pt}{\footnotesize\leftskip=0.8cm\rightskip=0.8cm
   \parfillskip=0pt plus 1fil\parindent=0pt Nota: #1\par}}
 
-% Autoria das fontes das tabelas geradas (../article/scripts/gerar_resultados.py)
-\newcommand{\elaboradopor}{Elaborado pelos autores}
+% Autoria das fontes de tabelas e figuras (retorno nº 02, item 12).
+% \elaboradopor é usado pelas tabelas geradas por ../article/scripts/gerar_resultados.py,
+% script escrito com auxílio do Claude; por isso, no artigo, registra o auxílio
+% de IA generativa. A monografia (../article/main.tex) mantém sua própria definição.
+\newcommand{\fonteia}{Elaborado pelos autores (2026), com auxílio da ferramenta de Inteligência Artificial Generativa Claude (Anthropic)}
+\newcommand{\elaboradopor}{\fonteia,}
+
+% Rótulos de listas de descrição (hipóteses H1-H3) em itálico, sem negrito
+% no corpo do texto (retorno nº 02, item 7).
+\renewcommand{\descriptionlabel}[1]{\hspace\labelsep\normalfont\itshape #1}
 
 \setlength{\emergencystretch}{2em}
 
@@ -55,22 +111,12 @@
 
 \begin{document}
 
-% Faixa institucional (UFRPE à esquerda, BSI à direita) acima do título;
-% logos reutilizados da capa da monografia, sem numeração nem legenda.
-% A faixa é desenhada só na página 1, por cima da página já montada (gancho
-% shipout/foreground do núcleo do LaTeX; origem no canto superior esquerdo),
-% na margem superior: não entra no fluxo vertical, de modo que título,
-% resumos e quebras de página ficam idênticos aos da versão sem logos.
-\newlength{\logoesq}
-\setlength{\logoesq}{\dimexpr 1in+\hoffset+\oddsidemargin\relax}
-\AddToHookNext{shipout/foreground}{%
-  \put(\logoesq,-3.1cm){\hbox to \textwidth{%
-    \includegraphics[height=1.5cm,keepaspectratio]{../article/figuras/logo_ufrpe_horizontal.png}%
-    \hfill
-    \includegraphics[height=1.5cm,keepaspectratio]{../article/figuras/logo_bsi.pdf}}}}
+% Logotipos UFRPE/BSI removidos da p. 1 (retorno nº 02, item 2): o trabalho
+% usará a capa e a contracapa padronizadas do curso (item 1, pendente).
 
 \maketitle
 
+% Ordem: Resumo (português) e depois Abstract (retorno nº 02, item 3).
 \input{secoes/resumo}
 
 \input{secoes/introducao}
@@ -79,11 +125,18 @@
 \input{secoes/artefato}
 \input{secoes/resultados}
 \input{secoes/conclusao}
+\input{secoes/uso_ia}
 
 % Fundo irregular só nas páginas de referências: entradas de 3 linhas não se
 % dividem, e o fundo alinhado esticaria a página (Underfull \vbox).
 \raggedbottom
-\bibliographystyle{sbc}
+\bibliographystyle{abntex2-alf}
 \bibliography{referencias}
+
+% Apêndice, depois das referências (retorno nº 02, item 17).
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titlelabel{Apêndice \thetitle\ -- }
+\input{secoes/apendice_dicionario}
 
 \end{document}

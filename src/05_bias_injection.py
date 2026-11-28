@@ -15,8 +15,13 @@ Protocolo:
      cair de forma sistemática.
 
 Hipótese de sensibilidade: no cenário "injection", o DI do grupo-alvo decresce de forma
-monotônica com p, e o SHAP da variável de raça do grupo fica mais negativo; no cenário
-"control", ambos permanecem próximos da linha de base.
+monotônica com p, e o SHAP da variável de raça do grupo fica mais negativo. No cenário
+"control", o SHAP da dummy do grupo fica próximo da linha de base, mas o DI NÃO fica
+necessariamente estável: rebaixar positivos ao acaso reduz a prevalência global de positivos
+(deslocamento do limiar), e para o grupo Parda o DI cai com p também no controle (≈ −0,12 a −0,17 em p = 50%, conforme o ano, em
+bias_injection_summary.parquet); para o grupo Indígena, o DI do controle varia pouco
+(|Δ| ≤ 0,03). Por isso a evidência de sensibilidade é o efeito LÍQUIDO,
+di_net_effect = Δ(injection) − Δ(control), e não a estabilidade do controle.
 
 Saídas:
   data/outputs/bias_injection_runs.parquet     (uma linha por execução/repetição)

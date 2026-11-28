@@ -312,6 +312,87 @@ write_tex("tab_di_renda", r"""\begin{table}[htbp]
 \end{table}
 """)
 
+# Variante SÓ DO ARTIGO SBC (artigo_sbc/): mesma tabela com o número de
+# participantes de cada faixa no teste (total_count), pedido da orientadora
+# (retorno nº 02, item 18). A monografia continua usando tab_di_renda.
+body_n = []
+for f in sorted(RENDA):
+    cells = []
+    for y in YEARS:
+        r = renda[(renda.year == y) & (renda.group == f)].iloc[0]
+        cells.append(br_int(r.total_count))
+    for y in YEARS:
+        r = renda[(renda.year == y) & (renda.group == f)].iloc[0]
+        di = br(r.disparate_impact)
+        cells.append(rf"\textbf{{{di}}}" if r.alert_di_low else di)
+    for y in YEARS:
+        r = renda[(renda.year == y) & (renda.group == f)].iloc[0]
+        cells.append(br(r.tpr))
+    body_n.append(f"{f} & {RENDA[f]} & " + " & ".join(cells) + r" \\")
+n_tot = " / ".join(br_int(renda[renda.year == y].total_count.sum()) for y in YEARS)
+write_tex("tab_di_renda_artigo", r"""\begin{table}[htbp]
+\centering
+\caption{Participantes, Impacto Disparate e TPR por faixa de renda familiar (Q006) no conjunto de teste}
+\label{tab:di_renda}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccc}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{$n$ (teste)}} & \multicolumn{3}{c}{\textbf{DI}} & \multicolumn{3}{c}{\textbf{TPR}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+\textbf{Faixa} & \textbf{Renda mensal} & 2019 & 2020 & 2021 & 2019 & 2020 & 2021 & 2019 & 2020 & 2021 \\
+\midrule
+""" + "\n".join(body_n) + r"""
+\bottomrule
+\end{tabular}}
+\fonte{\elaboradopor{} a partir de \texttt{fairness\_metrics\_\{ano\}.parquet}. SM = salário mínimo vigente no ano. $n$: participantes da faixa no conjunto de teste (total por edição: """ + n_tot + r"""). Em negrito: DI $<$ 0,8. Faixa de referência (maior taxa de seleção) --- """ + refs + r""".}
+\end{table}
+""")
+
+# ---------------------------------------------------------------------------
+# Tabela SÓ DO ARTIGO SBC — comparação de algoritmos (model_comparison.parquet,
+# gerado por src/10_model_comparison.py; retorno nº 02, item 13). A linha do
+# XGBoost é a do modelo de produção.
+# ---------------------------------------------------------------------------
+cmp_path = OUT / "model_comparison.parquet"
+if cmp_path.exists():
+    cmp_ = pd.read_parquet(cmp_path)
+    MODEL_LABEL = {"xgboost": "XGBoost", "logistic_regression": "Regressão Logística",
+                   "random_forest": "Random Forest"}
+    MODEL_ORDER = ["xgboost", "logistic_regression", "random_forest"]
+    body_c = []
+    for y in YEARS:
+        for i, mk in enumerate(MODEL_ORDER):
+            r = cmp_[(cmp_.year == y) & (cmp_.model == mk)].iloc[0]
+            n_ref_raca = int(r.n_groups_tp_cor_raca) - 1
+            n_ref_renda = int(r.n_groups_q006) - 1
+            ed = str(y) if i == 0 else ""
+            body_c.append(
+                f"{ed} & {MODEL_LABEL[mk]} & {br(r.f1, 4)} & {br(r.roc_auc, 4)} & "
+                f"{br(r.min_di_tp_cor_raca)} ({RACA[str(r.min_di_group_tp_cor_raca)]}) & "
+                f"{int(r.n_groups_alert_tp_cor_raca)} de {n_ref_raca} & "
+                f"{br(r.min_di_q006)} ({r.min_di_group_q006}) & "
+                f"{int(r.n_groups_alert_q006)} de {n_ref_renda}" + r" \\"
+            )
+        if y != YEARS[-1]:
+            body_c.append(r"\midrule")
+    write_tex("tab_comparacao_modelos", r"""\begin{table}[htbp]
+\centering
+\caption{Desempenho e equidade de três algoritmos no conjunto de teste}
+\label{tab:comparacao_modelos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+ & & & & \multicolumn{2}{c}{\textbf{Raça/cor}} & \multicolumn{2}{c}{\textbf{Renda (Q006)}} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\textbf{Edição} & \textbf{Modelo} & \textbf{F1} & \textbf{AUC-ROC} & \textbf{Menor DI (grupo)} & \textbf{Alertas} & \textbf{Menor DI (faixa)} & \textbf{Alertas} \\
+\midrule
+""" + "\n".join(body_c) + r"""
+\bottomrule
+\end{tabular}}
+\fonte{\elaboradopor{} a partir de \texttt{model\_comparison.parquet}. Mesma partição treino/teste, mesma codificação \textit{One-Hot} e mesma busca em grade com validação cruzada ($k=5$, AUC-ROC) para os três modelos; a linha do XGBoost corresponde ao modelo de produção. Alertas: subgrupos com DI $<$ 0,8, dentre os distintos do grupo de referência.}
+\end{table}
+""")
+
 # ---------------------------------------------------------------------------
 # Tabela 5 — Ranking SHAP global
 # ---------------------------------------------------------------------------

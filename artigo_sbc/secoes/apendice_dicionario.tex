@@ -1,0 +1,42 @@
+\section{Dicionário de Dados}
+\label{ap:dicionario}
+
+A Tabela~\ref{tab:dicionario} descreve as variáveis dos microdados do ENEM usadas pelo artefato e as variáveis derivadas. Os nomes e as categorias seguem o dicionário de dados do INEP que acompanha os microdados de cada edição \cite{inep2022microdados}; nas variáveis do questionário socioeconômico, os textos das categorias foram condensados. Nas três edições, as faixas de renda da \texttt{Q006} são definidas no questionário por valores em reais que correspondem a múltiplos do salário mínimo vigente no ano, de modo que os valores em reais de uma mesma faixa diferem entre as edições. As variáveis \texttt{TP\_COR\_RACA}, \texttt{Q006}, \texttt{Q001}, \texttt{Q002}, \texttt{Q024} e \texttt{Q025} são os preditores do modelo, codificadas por \textit{One-Hot Encoding}; \texttt{TP\_COR\_RACA} e \texttt{Q006} são também os atributos protegidos da auditoria.
+
+{\footnotesize
+\setlength{\LTcapwidth}{\textwidth}\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{5.9cm}}
+\caption{Dicionário de dados das variáveis de entrada e do alvo}\label{tab:dicionario}\\
+\toprule
+\textbf{Variável} & \textbf{Descrição} & \textbf{Tipo} & \textbf{Categorias ou valores} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Variável} & \textbf{Descrição} & \textbf{Tipo} & \textbf{Categorias ou valores} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{TP\_PRESENCA\_}\allowbreak\texttt{\{CN,CH,LC,MT\}} & Presença nas provas de Ciências da Natureza, Ciências Humanas, Linguagens e Códigos e Matemática & Categórica (filtro) & 0 = faltou; 1 = presente; 2 = eliminado. Mantidos os participantes com 1 nas quatro provas \\
+\midrule
+\texttt{NU\_NOTA\_}\allowbreak\texttt{\{CN,CH,LC,MT\}} & Notas das quatro provas objetivas & Numérica contínua & Escala de proficiência do ENEM, calculada pela Teoria de Resposta ao Item \\
+\midrule
+\texttt{NU\_NOTA\_}\allowbreak\texttt{REDACAO} & Nota da redação & Numérica & 0 a 1.000 \\
+\midrule
+\texttt{TP\_COR\_RACA} & Cor/raça autodeclarada & Categórica nominal & 0 = não declarado; 1 = branca; 2 = preta; 3 = parda; 4 = amarela; 5 = indígena. Em 2021, há também o código 6 (dois registros, fora da amostra) \\
+\midrule
+\texttt{Q001} / \texttt{Q002} & Até que série o pai (ou o homem responsável) / a mãe (ou a mulher responsável) estudou & Categórica ordinal & A = nunca estudou; B = não completou o 5º ano do ensino fundamental; C = completou o 5º ano, mas não o 9º ano; D = completou o 9º ano, mas não o ensino médio; E = completou o ensino médio, mas não a faculdade; F = completou a faculdade, mas não a pós-graduação; G = completou a pós-graduação; H = não sabe \\
+\midrule
+\texttt{Q006} & Renda mensal da família, somando a do participante e a das pessoas que moram com ele & Categórica ordinal & A = nenhuma renda; B = até 1 salário mínimo (SM); C = de 1 a 1,5 SM; D = 1,5 a 2; E = 2 a 2,5; F = 2,5 a 3; G = 3 a 4; H = 4 a 5; I = 5 a 6; J = 6 a 7; K = 7 a 8; L = 8 a 9; M = 9 a 10; N = 10 a 12; O = 12 a 15; P = 15 a 20; Q = acima de 20 SM \\
+\midrule
+\texttt{Q024} & Computador na residência & Categórica ordinal & A = não; B = sim, um; C = sim, dois; D = sim, três; E = sim, quatro ou mais \\
+\midrule
+\texttt{Q025} & Acesso à internet na residência & Categórica binária & A = não; B = sim \\
+\midrule
+NMG (derivada) & Nota Média Geral: média aritmética das cinco notas (Equação~\ref{eq:alvo}) & Numérica contínua & Calculada para os presentes nas quatro provas \\
+\midrule
+\texttt{target} ($Y$, derivada) & Desempenho igual ou superior à mediana da NMG da edição & Categórica binária & 1 = NMG $\geq$ mediana da edição; 0 = caso contrário \\
+\end{longtable}
+}
+\vspace{-6pt}
+\fonte{\fonteia, com base no dicionário de dados dos microdados do ENEM \cite{inep2022microdados}.}
