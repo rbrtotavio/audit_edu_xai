@@ -99,6 +99,10 @@ CPU_LIMIT_LABEL = "all" if CPU_LIMIT is None else str(CPU_LIMIT)
 
 
 def outputs_size_mb(year: int) -> float:
+    # Nota: soma só 3 dos 5 Parquets que o painel lê por edição. Ficam de fora
+    # model_metrics_{ano} e shap_feature_summary_{ano} (ambos pequenos). O cálculo é
+    # mantido assim de propósito: alterá-lo mudaria a coluna outputs_size_mb de
+    # app_benchmark.parquet e os números já citados no texto.
     files = [OUTPUTS_DIR / f"{n}_{year}.parquet" for n in ("fairness_metrics", "shap_values", "shap_features")]
     return sum(f.stat().st_size for f in files) / 1e6
 

@@ -11,8 +11,11 @@ Protocolo:
   4. Audita no conjunto de TESTE limpo (rótulos originais) com o mesmo motor de
      fairness de 04_audit_engine.py: DI, TPR/FPR e SHAP do grupo-alvo.
   5. Controle negativo: o mesmo número de rótulos é rebaixado aleatoriamente entre
-     TODOS os candidatos positivos (sem foco em grupo). O DI do grupo-alvo não deve
-     cair de forma sistemática.
+     TODOS os candidatos positivos (sem foco em grupo). O controle isola o efeito de
+     reduzir a prevalência de positivos SEM direcionamento ao grupo; ele não precisa
+     manter o DI estável (para Parda, com p = 50%, o volume rebaixado é cerca de um
+     quinto dos positivos de treino e o DI também cai — ver abaixo). A evidência de
+     sensibilidade vem do efeito líquido (di_net_effect), não da estabilidade do controle.
 
 Hipótese de sensibilidade: no cenário "injection", o DI do grupo-alvo decresce de forma
 monotônica com p, e o SHAP da variável de raça do grupo fica mais negativo. No cenário
