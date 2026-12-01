@@ -6,7 +6,7 @@ Esta seção descreve o artefato produzido na atividade de projeto e desenvolvim
 \subsection{Arquitetura Desacoplada}
 \label{sec:arquitetura}
 
-Treinar modelos com validação cruzada, calcular valores SHAP para milhares de instâncias e executar 240 retreinamentos são tarefas incompatíveis com uma interface que deve responder em menos de 2~s em servidores gratuitos de nuvem, tipicamente com poucos núcleos de processamento. A solução é uma arquitetura desacoplada em duas camadas (Figura~\ref{fig:arquitetura}): a camada \textit{offline} executa em lote o processamento de alto custo computacional e materializa os resultados como arquivos Parquet estáticos; a camada \textit{online} apenas lê e apresenta esses arquivos, sem treinar modelos nem calcular valores SHAP em tempo de requisição. O contrato entre as camadas resume-se aos arquivos em \texttt{data/outputs/}, o que permite evoluir cada uma de forma independente.
+Treinar modelos com validação cruzada, calcular valores SHAP para milhares de instâncias e executar 240 retreinamentos são tarefas incompatíveis com uma interface que deve responder em menos de 2~s em servidores de nuvem com poucos núcleos de processamento, como os de planos gratuitos. A solução é uma arquitetura desacoplada em duas camadas (Figura~\ref{fig:arquitetura}): a camada \textit{offline} executa em lote o processamento de alto custo computacional e materializa os resultados como arquivos Parquet estáticos; a camada \textit{online} apenas lê e apresenta esses arquivos, sem treinar modelos nem calcular valores SHAP em tempo de requisição. O contrato entre as camadas resume-se aos arquivos em \texttt{data/outputs/}, o que permite evoluir cada uma de forma independente.
 
 \begin{figure}[htbp]
 \centering
