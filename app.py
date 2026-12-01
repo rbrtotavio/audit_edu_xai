@@ -1,7 +1,7 @@
 """
 AuditEdu-XAI — camada online (dashboard Streamlit).
 
-Regras (CLAUDE.md / .claude/agents/04_ui_ux_designer.md):
+Regras da camada online:
 - só LÊ os Parquets estáticos de data/outputs/ (nenhum treino, predição, SHAP ou bootstrap aqui);
 - toda leitura passa por @st.cache_data; gráficos matplotlib são cacheados como PNG;
 - os dois primeiros seletores da barra lateral (edição, atributo) são usados por src/06_benchmark_app.py.

@@ -1,0 +1,2 @@
+# O manifesto segue o formato do sha256sum, que não aceita CRLF
+data/MANIFEST.sha256 text eol=lf

@@ -1,6 +1,6 @@
 """
 Gera as tabelas (article/tabelas/*.tex) e figuras (article/figuras/resultados/*.pdf)
-do capítulo de Resultados lendo EXCLUSIVAMENTE data/outputs/*.parquet (CLAUDE.md, Regra 3).
+do capítulo de Resultados lendo EXCLUSIVAMENTE data/outputs/*.parquet (regra do projeto: todo número do texto vem dos Parquets).
 
 Uso (na raiz do repositório):
     venv/Scripts/python.exe article/scripts/gerar_resultados.py

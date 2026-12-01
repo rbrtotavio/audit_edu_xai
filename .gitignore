@@ -1,0 +1,64 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments & Virtual Environments
+venv/
+venv*/
+env/
+env*/
+.venv/
+
+# Raw Data (ENEM CSVs are too large for Git)
+data/raw/*
+!data/raw/.gitkeep
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Testing and Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Python Distribution / Packaging
+build/
+dist/
+*.egg-info/
+# LaTeX — arquivos temporários de compilação (article/)
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.bbl
+*.blg
+*.toc
+*.lof
+*.lot
+*.loq
+*.brf
+*.idx
+*.ilg
+*.ind
+*.xdv
+
+# Arquivos de memória, configurações e subagentes do Claude
+.claude/
+CLAUDE.md
+*.claude*
+
+# Monografia — saída de compilação e PDFs de terceiros (direitos autorais)
+article/main.pdf
+article/artigos/
+
+# Artefatos locais de ferramentas LaTeX
+article/.lw-security/
