@@ -1,0 +1,761 @@
+% =============================================================================
+% Apresentação da defesa do TCC — AuditEdu-XAI
+% Compilar (XeLaTeX), dentro de apresentacao/slides/:
+%     xelatex apresentacao && xelatex apresentacao
+% Base: ARTIGO SBC (artigo_sbc/; commit c9f71d0). A ordem dos slides segue a do artigo (§1 -> §6).
+%       Evidências citadas como "§N.M" e "Tabela/Figura N" da v5.
+% Defesa: 17/12/2026, de manhã, via Google Meet (20 a 30 min). Banca na capa (config.tex).
+% Figuras: lidas por caminho relativo (../../article/figuras/...), sem cópia. ATENÇÃO:
+%          fig_di_raca, fig_di_renda, fig_amplificacao, fig_shap_global e fig_injecao
+%          vêm de article/figuras/resultados/ (geradas dos Parquets); o artigo traz os mesmos
+%          dados nas Tabelas 4, 5, 6, 7 e 9). No artigo só estão a Figura 2 (dashboard_equidade)
+%          e a Figura 3 (fig_tpr_fpr_raca).
+% Números: SOMENTE de data/outputs/*.parquet, article/tabelas/*.tex (as mesmas tabelas
+%          que o artigo inclui) ou do texto do artigo v5; origem em comentário "% Fonte:".
+% =============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage[brazilian]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{qrcode}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+\input{config}
+
+% --- Tema sóbrio (cores definidas em config.tex) ---------------------------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=corTexto}
+\setbeamercolor{frametitle}{fg=corPrincipal}
+\setbeamercolor{title}{fg=corPrincipal}
+\setbeamercolor{subtitle}{fg=corDestaque}
+\setbeamercolor{structure}{fg=corPrincipal}
+\setbeamercolor{block title}{bg=corPrincipal,fg=white}
+\setbeamercolor{block body}{bg=corSuave}
+\setbeamercolor{block title alerted}{bg=corDestaque,fg=white}
+\setbeamercolor{block body alerted}{bg=corSuave}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.4em}\insertframetitle\par
+  \vspace*{-0.2em}{\color{corPrincipal}\rule{\textwidth}{0.6pt}}}
+% Número do slide sempre visível: na banca remota, a banca pode pedir "volte ao slide 14".
+\setbeamertemplate{footline}{%
+  \hspace*{1em}{\color{corCinza}\tiny\cfgAutor\ --- \cfgSubtitulo}\hfill
+  {\color{corCinza}\scriptsize\insertframenumber/\inserttotalframenumber}\hspace*{1em}\vspace*{0.5em}}
+
+\newcommand{\num}[1]{{\color{corDestaque}\textbf{#1}}}
+\newcommand{\fonte}[1]{\par\vspace{0.2em}{\color{corCinza}\scriptsize Fonte: #1}}
+
+\title{\cfgTitulo}
+\subtitle{\cfgSubtitulo}
+\author{\cfgAutor}
+\institute{\cfgInstituicao\\[0.3em]\cfgOrientador}
+\date{\cfgData}
+
+\begin{document}
+
+% =============================================================================
+% 1. Título (0:30) — com a banca
+% =============================================================================
+\begin{frame}[plain]
+  \centering
+  \includegraphics[height=1.1cm]{\cfgLogoA}\hspace{1.5em}\includegraphics[height=1.1cm]{\cfgLogoB}\par
+  \vspace{0.9em}
+  {\usebeamercolor[fg]{title}\usebeamerfont{title}\bfseries\large \inserttitle\par}
+  \vspace{0.3em}
+  {\usebeamercolor[fg]{subtitle}\large\insertsubtitle\par}
+  \vspace{0.7em}
+  {\large\insertauthor\par}
+  \vspace{0.35em}
+  {\small\color{corCinza}\cfgInstituicao\par\vspace{0.15em}\cfgOrientador\par\vspace{0.15em}{\footnotesize\cfgArtigo}\par}
+  \vspace{0.5em}
+  {\footnotesize\color{corTexto}\textbf{Banca examinadora}\par\cfgBancaA\par\cfgBancaB\par}
+  \vspace{0.35em}
+  {\footnotesize\color{corCinza}\insertdate\par}
+\end{frame}
+
+% =============================================================================
+% 2. Problema (1:15) — artigo §1 (parágrafos 1-3) e §5.2 ("cerca de um terço")
+% Fonte: AUC — Tabela 2 = tab_desempenho.tex (model_metrics_{ano}.parquet): 0,7475–0,7511
+%        DI Preta 2021 = 0,337 — Tabela 4 = tab_di_raca.tex (fairness_metrics_2021.parquet)
+% v5: "caixas-pretas" -> "de difícil interpretação".
+% =============================================================================
+\begin{frame}{O problema: um modelo ``aceitável'' pode desfavorecer grupos}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \ifversaocurta\small\fi
+      \begin{itemize}\ifversaocurta\setlength\itemsep{0.3em}\else\setlength\itemsep{0.7em}\fi
+        \item Modelos treinados com microdados do ENEM \textbf{herdam} desigualdades de renda, acesso à tecnologia e raça/cor, e podem \textbf{amplificá-las}.
+        \item São de \textbf{difícil interpretação}: mesmo havendo viés, não se vê de onde ele vem.
+        \item Acurácia e AUC são \textbf{médias globais}: não mostram como o modelo trata cada grupo.
+        \ifversaocurta
+        \item Fairlearn e AIF360 exigem integração programática; são escassas as ferramentas acessíveis a quem não programa.
+        \fi
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{O mesmo modelo, duas leituras}
+        \centering\vspace{0.3em}
+        AUC-ROC $\approx$ \textbf{0,75}\\[-0.1em]{\small\color{corCinza}``razoável''}\\[0.8em]
+        \small Previstos com NMG $\geq$ mediana (2021):\\ brancos \textbf{71,5\%} $\times$ pretos \textbf{24,1\%}\\[0.5em]
+        Impacto Disparate = 24,1 $\div$ 71,5 = \num{0,337}\\[-0.1em]{\small\color{corCinza}($\approx$ 1/3; alerta abaixo de 0,8)}\\[0.3em]
+      \end{block}
+      \fonte{artigo, Tabelas 2 e 4; taxas: Parquet de auditoria (teste 2021, $n=10.000$).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 3. Pergunta e objetivos (1:00) — artigo §1, 4.º parágrafo (introducao.tex:10)
+% =============================================================================
+\begin{frame}{Pergunta de pesquisa}
+  \begin{block}{}
+    É possível construir uma ferramenta de auditoria, executável em \textbf{infraestrutura limitada}, que \textbf{detecte}, \textbf{quantifique} e \textbf{explique} vieses de raça/cor e renda em modelos preditivos do ENEM, e que seja \textbf{sensível} a vieses aos quais as métricas convencionais de desempenho pouco respondem?
+  \end{block}
+  \vspace{0.6em}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Exigência} & \textbf{Como é atendida} \\ \midrule
+    Infraestrutura limitada & Arquitetura desacoplada (poucos núcleos, $<$ 2 s) \\
+    Detectar & Alerta da regra dos 4/5 (DI $<$ 0,8) como \textbf{triagem} \\
+    Quantificar & DI, DI dos rótulos, amplificação $\Delta$, TPR/FPR, IC95\% \\
+    Explicar & TreeSHAP global e local \\
+    Sensível & Injeção sintética de viés com controle negativo (H1--H3) \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% =============================================================================
+% 4. Metodologia DSR (1:00) — artigo, abertura da §3 (metodologia.tex:4) e §2.3
+% =============================================================================
+\begin{frame}{Metodologia: \textit{Design Science Research} (Peffers et al., 2007)}
+  \small
+  \begin{tabular}{@{}rp{0.30\textwidth}p{0.55\textwidth}@{}}
+    \toprule
+    & \textbf{Atividade} & \textbf{Neste trabalho} \\ \midrule
+    1 & Problema e motivação & Vieses que as métricas usuais não revelam (§1) \\
+    2 & Objetivos da solução & Quantificar disparidades, explicar (SHAP), operar em infraestrutura restrita \\
+    3 & Projeto e desenvolvimento & \textit{Pipeline} em lote + interface desacoplada (§4) \\
+    4 & \textbf{Demonstração} & Auditoria das edições 2019, 2020 e 2021 (§5.1--5.6) \\
+    5 & \textbf{Avaliação} & Injeção sintética de viés com controle negativo (§3.4, §5.7) \\
+    6 & Comunicação & Artigo, código e painel públicos \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \begin{alertblock}{Demonstração $\neq$ avaliação}
+    Em dados reais o viés verdadeiro é desconhecido. Na avaliação, \textbf{eu} insiro um viés de tamanho conhecido e verifico se os indicadores respondem.
+  \end{alertblock}
+\end{frame}
+
+% =============================================================================
+% 5. Lacuna (1:00) — [CORTE-20] — artigo §2.4 e Tabela 1 (fundamentacao.tex:33-58)
+% =============================================================================
+\ifversaocurta\else
+\begin{frame}{Trabalhos relacionados e lacuna}
+  \footnotesize
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    & \textbf{ENEM} & \textbf{\textit{Fairness}} & \textbf{XAI} & \textbf{Desacopl.} & \textbf{Injeção} \\ \midrule
+    Luz e Matheus; Souza e Klug (2025) & Sim & Não & Parcial & Não & Não \\
+    Aoudi e Al-Aqrabi (2025) & Não & Sim & Não & Não & Não \\
+    Alu et al. (2026) & Não & Sim & Parcial & Não & Sim \\
+    Fairlearn / AIF360; Fairkit-learn & Não & Sim & Não & Não & Não \\
+    \textbf{Este trabalho} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \begin{block}{Diferencial: a combinação}
+    Dados \textbf{reais} do ENEM $+$ explicação \textbf{local} de um modelo não linear (TreeSHAP) $+$ injeção de viés com \textbf{controle negativo pareado}, numa interface pública.
+  \end{block}
+  \fonte{artigo, Tabela 1.}
+\end{frame}
+\fi
+
+% =============================================================================
+% 6. Dados e alvo (1:30) — artigo §3.1 (Eq. 2; metodologia.tex:9-23)
+% Fonte: presentes — metodologia.tex:11; 27.377 (1,06%) e perfil da moda — metodologia.tex:13
+%        medianas 515,02 / 516,90 / 527,32 — metodologia.tex:21 (NO ARTIGO desde a v5)
+%        3 consequências do alvo — metodologia.tex:21
+% =============================================================================
+\begin{frame}{Dados e variável-alvo}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \small
+      \begin{itemize}\setlength\itemsep{0.4em}
+        \item Microdados INEP 2019, 2020, 2021; presentes nas 4 provas: \textbf{3,70 / 2,59 / 2,24 milhões}.
+        \item 6 preditores socioeconômicos: raça/cor, renda (Q006), escolaridade do pai e da mãe, computador, internet $\rightarrow$ 46 variáveis \textit{one-hot} (dicionário: Apêndice A).
+        \item Ausentes pela \textbf{moda}; só pesa em 2020 (27.377; 1,06\%) $\rightarrow$ testada contra a categoria ``não informado'' (adiante).
+        \item Amostra de \textbf{50.000}/edição, estratificada por raça/cor; \textbf{80/20} estratificado pelo alvo; semente 42.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Alvo: NMG $\geq$ mediana da edição}
+        \footnotesize
+        NMG = média das 5 notas; medianas 515,02 / 516,90 / 527,32.\\[0.35em]
+        \textbf{Consequências:}
+        \begin{itemize}\setlength\itemsep{0.15em}
+          \item $Y=1$ não é bom desempenho absoluto nem ingresso no curso;
+          \item as 5 notas têm o mesmo peso;
+          \item comparável entre grupos da mesma edição, não entre edições.
+        \end{itemize}
+      \end{block}
+      \fonte{artigo, §3.1 e Eq. 2.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 7. Modelo e protocolo de auditoria (1:15) — artigo §3.2 e §3.3 (Eq. 3-5)
+% Fonte: hiperparâmetros e AUC — Tabela 2 (tab_desempenho.tex)
+% =============================================================================
+\begin{frame}{Modelo-alvo e protocolo de auditoria}
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \small
+      \textbf{Modelo-alvo (objeto da auditoria)}
+      \begin{itemize}
+        \item XGBoost, \textit{Grid Search} $k=5$ (AUC)
+        \item 100 árvores, prof.\ 3, taxa 0,1 (borda da grade)
+        \item AUC-ROC 0,748--0,751
+        \item raça/cor como preditor, de propósito: modelo sem salvaguardas
+      \end{itemize}
+      \vspace{0.3em}
+      \textbf{Só no conjunto de teste} (10.000/edição), partição reproduzida e verificada.
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{itemize}\setlength\itemsep{0.35em}
+        \item $\mathrm{DI}_g = \dfrac{P(\hat Y=1\mid g)}{P(\hat Y=1\mid \text{ref})}$, ref.\ = maior taxa; alerta se $<0{,}8$
+        \item $\mathrm{DI}_y$: o mesmo com os rótulos reais; $\Delta = \mathrm{DI}_{\hat y} - \mathrm{DI}_y$ ($<0$: \textbf{amplifica})
+        \item TPR / FPR por grupo (\textit{Equal Opportunity}, \textit{Equalized Odds})
+        \item IC95\% \textit{bootstrap} ($B=2.000$, modelo fixo)
+        \item TreeSHAP exato, nativo do XGBoost (log-odds)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 8. Por que XGBoost? (1:15) — artigo §3.2 (metodologia.tex:30) e §5.1, Tabela 3
+% Fonte: tab_comparacao_modelos.tex (model_comparison.parquet): roc_auc, min_di_tp_cor_raca,
+%        n_groups_alert_tp_cor_raca (5 de 5), n_groups_alert_q006 (5 de 16).
+%        LR - XGB: +0,0016 / +0,0023 / +0,0004 (resultados.tex:13: "0,0004 a 0,0023").
+% CUIDADO: o artigo e o Parquet sustentam o NÚMERO de alertas, não QUAIS faixas.
+% =============================================================================
+\begin{frame}{Por que XGBoost, e o que muda com outro algoritmo}
+  \begin{columns}[T]
+    \begin{column}{0.37\textwidth}
+      \small
+      \textbf{Não por desempenho superior.} Quatro razões (§3.2):
+      \begin{enumerate}\setlength\itemsep{0.1em}
+        \item dados tabulares e categóricos: árvores captam interações;
+        \item regularização e entradas esparsas (\textit{one-hot});
+        \item TreeSHAP exato e nativo;
+        \item representativo do que se usa no ENEM.
+      \end{enumerate}
+      \vspace{0.2em}
+      {\footnotesize As métricas de equidade usam só predições e rótulos e se aplicam a classificadores binários em geral; só o TreeSHAP pressupõe árvores.}
+    \end{column}
+    \begin{column}{0.61\textwidth}
+      \footnotesize\setlength\tabcolsep{4pt}
+      \begin{tabular}{@{}llccc@{}}
+        \toprule
+        & & \textbf{AUC-ROC} & \textbf{Menor DI} & \textbf{Alertas} \\
+        & & & \textbf{raça/cor} & \textbf{raça $|$ renda} \\ \midrule
+        2019 & XGBoost & 0,7511 & 0,252 & 5/5 $|$ 5/16 \\
+             & Reg.\ Logística & 0,7526 & 0,191 & 5/5 $|$ 5/16 \\
+             & Random Forest & 0,7492 & 0,297 & 5/5 $|$ 5/16 \\ \midrule
+        2020 & XGBoost & 0,7475 & 0,169 & 5/5 $|$ 5/16 \\
+             & Reg.\ Logística & 0,7499 & 0,168 & 5/5 $|$ 5/16 \\
+             & Random Forest & 0,7417 & 0,305 & 5/5 $|$ 5/16 \\ \midrule
+        2021 & XGBoost & 0,7480 & 0,337 & 5/5 $|$ 5/16 \\
+             & Reg.\ Logística & 0,7484 & 0,316 & 5/5 $|$ 5/16 \\
+             & Random Forest & 0,7459 & 0,379 & 5/5 $|$ 5/16 \\
+        \bottomrule
+      \end{tabular}\par\vspace{0.3em}
+      \footnotesize LR: AUC até \num{0,0023} maior. \textbf{Mesmo número de alertas} nos três: indício de que o padrão vem dos dados e do limiar.
+      \fonte{artigo, Tabela 3 (sem IC: não ordena algoritmos por equidade).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 9. Arquitetura (1:00) — artigo §4.1, Figura 1; §4.4
+% v5: 4 módulos sequenciais + 6 complementares (artefato.tex:53).
+% =============================================================================
+\begin{frame}{Arquitetura desacoplada}
+  \centering
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[font=\small, node distance=4mm and 5mm,
+      mod/.style={draw=corPrincipal, rounded corners=2pt, fill=corSuave, minimum height=9mm, align=center, text width=2.5cm},
+      ui/.style={draw=corDestaque, rounded corners=2pt, fill=white, minimum height=9mm, align=center, text width=2.6cm},
+      arr/.style={-{Stealth[length=2mm]}, thick, corPrincipal}]
+    \node[mod] (etl) {01--02\\ETL, moda, alvo, amostra};
+    \node[mod, right=of etl] (trn) {03\\XGBoost + \textit{Grid Search}};
+    \node[mod, right=of trn] (aud) {04\\teste: DI, TPR, IC, SHAP};
+    \node[mod, right=of aud, text width=3.0cm] (inj) {05--10\\injeção, tempo, qualidade, SHA-256, NI, algoritmos};
+    \node[draw=corPrincipal, fill=white, below=9mm of aud, minimum height=9mm, align=center, text width=3.2cm] (out) {\texttt{data/outputs/}\\Parquet ($<$ 1 MB/edição)};
+    \node[ui, below=9mm of out] (app) {\texttt{app.py}\\Streamlit (só lê)};
+    \node[ui, right=8mm of app] (dep) {Streamlit Cloud\\(gratuito)};
+    \node[ui, left=8mm of app] (dock) {Docker + CI\\(portabilidade)};
+    \draw[arr] (etl) -- (trn); \draw[arr] (trn) -- (aud); \draw[arr] (aud) -- (inj);
+    \draw[arr] (aud) -- (out); \draw[arr] (inj.south) |- (out.east);
+    \draw[arr] (out) -- (app); \draw[arr] (app) -- (dep); \draw[arr] (app) -- (dock);
+    \begin{scope}[on background layer]
+      \node[draw=corCinza, dashed, rounded corners, fit=(etl)(inj)(out), inner sep=2.5mm,
+            label={[font=\scriptsize\color{corCinza}]north west:Camada offline (lote, local)}] {};
+    \end{scope}
+  \end{tikzpicture}}
+  \par\vspace{0.3em}
+  {\small O treino e as explicações não ocorrem em tempo de requisição: é isso que permite hospedar de graça.}
+  \fonte{artigo, §4.1 e Figura 1 (aqui com os módulos complementares).}
+\end{frame}
+
+% =============================================================================
+% 10. Raça/cor (1:45) — artigo §5.2, Tabela 4 e Figura 3
+% Fonte: tab_di_raca.tex (fairness_metrics_{ano}.parquet):
+%   Preta 0,426 -> 0,337; IC 2019 [0,387;0,465], 2021 [0,302;0,373]
+%   TPR Branca 0,801-0,842; Preta 0,469/0,418/0,343 (§5.2, 3.º parágrafo)
+%   n Indígena 52/49/47; positivos 19/12/9 (Tabela 4)
+% v5: "todos os grupos não brancos" -> "os cinco demais grupos".
+% =============================================================================
+\begin{frame}{Raça/cor: os cinco grupos distintos do branco abaixo de 0,8}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{../../article/figuras/resultados/fig_di_raca.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \ifversaocurta\footnotesize\else\small\fi
+      \begin{itemize}\ifversaocurta\setlength\itemsep{0.2em}\else\setlength\itemsep{0.45em}\fi
+        \item Alerta \textbf{robusto} nas 15 combinações de grupo e edição (IC95\% $\le 0{,}759$).
+        \item Pretos: \num{0,426} $\rightarrow$ \num{0,337}; ICs de 2019 e 2021 não se sobrepõem.
+        \item Erro assimétrico: TPR de brancos 0,80--0,84; de pretos 0,47 / 0,42 / 0,34.
+        \item Indígena ($n$ = 47 a 52 no teste): alerta robusto; TPR inconclusiva.
+        \ifversaocurta
+        \item Renda: faixas A--E (até 2,5 SM) violam a regra; A e B com DI 0,04--0,07.
+        \fi
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{artigo, Tabela 4 e Figura 3 (o gráfico foi gerado dos mesmos dados da tabela).}
+\end{frame}
+
+% =============================================================================
+% 11. Renda (1:00) — [CORTE-20] — artigo §5.3, Tabela 5 (com n por faixa)
+% Fonte: tab_di_renda_artigo.tex: A-E < 0,8; A,B DI 0,044-0,074; TPR B 0,077/0,126/0,115
+%        n faixa B 2.395/2.998/2.495; F 2021: 0,803 [0,774;0,832], 41,2% (§5.3)
+% =============================================================================
+\ifversaocurta\else
+\begin{frame}{Renda familiar: o gradiente mais acentuado}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{../../article/figuras/resultados/fig_di_renda.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \begin{itemize}\setlength\itemsep{0.45em}
+        \item Faixas \textbf{A--E} (até 2,5 SM) violam a regra nas 3 edições.
+        \item A e B: DI \num{0,044--0,074}; o modelo raramente as classifica acima da mediana.
+        \item Faixa B ($n \approx$ 2.400 a 3.000 no teste): TPR 0,08--0,13.
+        \item Faixa F/2021: DI 0,803, IC [0,774; 0,832]: \textbf{fronteira}, não conformidade.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \fonte{artigo, Tabela 5 e §5.3 (o gráfico foi gerado dos mesmos dados da tabela).}
+\end{frame}
+\fi
+
+% =============================================================================
+% 12. Amplificação (1:30) — artigo §5.4, Tabela 6
+% Fonte: tab_amplificacao.tex: 14/15 com Delta<0; 13 com IC<0; exceções Indígena 2020/2021
+%        fronteira: Não declarada 2019/2020, Amarela 2020/2021 (resultados.tex:50)
+% v5: "claramente abaixo" -> "abaixo do limiar".
+% =============================================================================
+\begin{frame}{O modelo amplifica a disparidade que já está nos dados}
+  \centering
+  \includegraphics[width=0.78\textwidth]{../../article/figuras/resultados/fig_amplificacao.pdf}
+  \par\vspace{0.2em}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}\small
+      $\Delta<0$ em \num{14 de 15} combinações; IC95\% inteiro $<0$ em \num{13}. Exceções: Indígena 2020 e 2021 (IC inclui 0).
+    \end{column}
+    \begin{column}{0.47\textwidth}\small
+      Quatro casos na \textbf{fronteira} nos dados ($\mathrm{DI}_y\ge 0{,}8$ pontual, com IC incluindo 0,8) são deslocados para \textbf{abaixo} do limiar.
+    \end{column}
+  \end{columns}
+  \fonte{artigo, Tabela 6 e §5.4.}
+\end{frame}
+
+% =============================================================================
+% 13. SHAP (1:15) — artigo §5.5, Tabelas 7 e 8
+% Fonte: tab_shap.tex: |phi| Q024_A 0,405/0,448/0,506
+%        tab_shap_q024.tex: prevalência 0,445/0,444/0,381; diferença 0,830/0,920/1,116
+% =============================================================================
+\begin{frame}{Explicabilidade: o que o modelo usa}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\linewidth]{../../article/figuras/resultados/fig_shap_global.pdf}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \small
+      \textbf{Sem computador em casa} é o atributo mais influente nas 3 edições.\par\vspace{0.4em}
+      {\footnotesize\setlength\tabcolsep{4pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        & 2019 & 2020 & 2021 \\ \midrule
+        Prevalência & 0,445 & 0,444 & 0,381 \\
+        Diferença $\bar\phi$ & 0,830 & 0,920 & \num{1,116} \\
+        \bottomrule
+      \end{tabular}}\par\vspace{0.4em}
+      Peso \textbf{por candidato} cresce enquanto a prevalência cai: não sustenta mero efeito de prevalência. Raça/cor branca entre os 4 mais importantes.\par\vspace{0.3em}
+      {\color{corCinza}\scriptsize Coincidência temporal com a pandemia: associação, não causa. Fonte: artigo, Tabelas 7 e 8.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 14. Sensibilidade à imputação (1:15) — artigo §3.1 (metodologia.tex:13) e §5.6
+%     (resultados.tex:70).
+% Fonte: sensitivity_ni_summary_2020.parquet e sensitivity_ni_fairness_2020.parquet:
+%   518 NI na amostra, 88 no teste; AUC 0,7475 -> 0,7481; máx |dDI| 0,042 (raça) e 0,014 (renda);
+%   alert_changed = 0 nos 23 subgrupos; 10 alertas nas duas; NI base 0,523 x faixa B 0,317;
+%   DI NI 0,875 [0,800; 0,943]; ni_share 0,99%-1,45%; Indígena 1 em 270.
+% CUIDADO: não afirmar MNAR. "A moda não representa esses participantes; isso não prova MNAR."
+% =============================================================================
+\begin{frame}{A imputação pela moda muda a auditoria? (ENEM 2020)}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{itemize}\setlength\itemsep{0.4em}
+        \item Em 2020, 27.377 participantes presentes nas 4 provas (1,06\%) deixaram as 5 questões em branco.
+        \item A moda dá a esses participantes o mesmo perfil: renda até 1 SM, sem computador, pais com ensino médio, com internet. \textbf{Não é neutro.}
+        \item Alternativa testada: categoria \textbf{NI} (``não informado''). Mesmas linhas, mesmo teste, mesmos hiperparâmetros e semente.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Moda $\times$ NI}
+        \small
+        518 NI na amostra; 88 no teste\\
+        AUC-ROC: 0,7475 $\rightarrow$ 0,7481\\
+        Maior variação do DI: 0,042 (raça/cor); 0,014 (renda)\\
+        Alertas: \num{10 = 10}, mesmos estados nos 23 subgrupos
+      \end{block}
+      \vspace{0.2em}
+      \footnotesize
+      Grupo NI: taxa-base \textbf{0,523} $\times$ 0,317 da faixa B. A moda \textbf{não representa} esses participantes, mas isso \textbf{não prova} que a ausência seja não aleatória; com 88 casos, é impreciso.
+      \fonte{artigo, §3.1 e §5.6.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 15. Validação por injeção (2:00) — artigo §3.4 (método) e §5.7, Tabelas 9 e 10
+% Fonte: tab_injecao.tex, tab_injecao_efeito.tex (bias_injection_summary.parquet):
+%   Parda 50%: DI 0,495/0,462/0,423 -> 0,005/0,008/0,005; dAUC -0,032/-0,031/-0,027
+%   Efeito líquido Parda -0,320/-0,310/-0,297; Indígena -0,184/-0,119/-0,351
+% v5: "sempre" -> "nas 18 combinações".
+% =============================================================================
+\begin{frame}{Avaliação: injeção sintética de viés com controle negativo}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{../../article/figuras/resultados/fig_injecao.pdf}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \footnotesize
+      Rebaixo 0--50\% dos positivos de \textbf{treino} do grupo; o controle rebaixa o mesmo número ao acaso; 240 execuções.
+      \begin{itemize}\setlength\itemsep{0.1em}
+        \item \textbf{H1} sensibilidade: DI cai a cada intensidade (6 de 6).
+        \item \textbf{H2} especificidade: efeito líquido $<0$ nas 18 combinações.
+        \item \textbf{H3} baixa sensibilidade da AUC.
+      \end{itemize}
+      \begin{alertblock}{Pardos, 50\%}
+        DI: \num{0,495 → 0,005} (2019)\\
+        AUC: −0,027 a −0,032 (média)\\
+        SHAP da variável ``parda'': ≈ 0 → −0,42 a −0,51
+      \end{alertblock}
+      {\scriptsize\color{corCinza}H1--H3 corroboradas (artigo, §5.7, Tabelas 9--10).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 16. Uso por não especialistas (0:45) — [CORTE-20] — artigo §4.3 (artefato.tex:71-76)
+%     "34%": Preta 2021 (artefato.tex:74).
+% =============================================================================
+\ifversaocurta\else
+\begin{frame}{Interface para não especialistas: o que foi feito e o que falta}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \small
+      \textbf{Decisões de projeto (§4.2--4.3)}
+      \begin{itemize}\setlength\itemsep{0.3em}
+        \item Rótulos do dicionário do INEP; dicas e textos de interpretação.
+        \item Limiar 0,8 na legenda; DI em proporção (``cerca de 34\% da do grupo de referência'').
+        \item Legenda do IC que indica quando o alerta é robusto.
+        \item \textit{Waterfall} com cores e chance em probabilidade.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \small
+      \textbf{Não verificado com usuários.} Riscos de leitura:
+      \begin{enumerate}\setlength\itemsep{0.2em}
+        \item DI lido como diferença ou probabilidade;
+        \item IC difícil para não especialistas;
+        \item SHAP em log-odds (não linear);
+        \item ``Viés'' lido como juízo jurídico.
+      \end{enumerate}
+      \vspace{0.3em}
+      \begin{alertblock}{Por isso}
+        \small Uso \textbf{mediado} por quem interprete as métricas. Avaliação futura: tarefas de interpretação, pensar em voz alta, questionário de usabilidade.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\fi
+
+% =============================================================================
+% 17. Demonstração (3:00; 2:00 na versão curta)
+%     No Meet: trocar o compartilhamento da janela do PDF para a aba do navegador.
+% =============================================================================
+\begin{frame}{Demonstração}
+  \centering
+  \vspace{1em}
+  {\Large\url{https://auditeduxai.streamlit.app/}}\par\vspace{0.3em}
+  \begin{minipage}[c]{0.62\textwidth}
+  \begin{tabular}{@{}cl@{}}
+    1 & Indicadores e aba \textbf{Visão Geral de Equidade} \\
+    2 & Amplificação e aviso de \textbf{fronteira} \\
+\ifversaocurta
+    3 & \textbf{Injeção Sintética de Viés} \\
+    4 & Projetada para não especialistas: \textbf{uso mediado} \\
+\else
+    3 & \textbf{Explicabilidade (SHAP)}: global e um candidato \\
+    4 & \textbf{Injeção Sintética de Viés} \\
+\fi
+  \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.3\textwidth}\centering
+    \qrcode[height=3.6cm,level=M]{https://auditeduxai.streamlit.app/}\par\vspace{0.4em}{\scriptsize\color{corCinza}Painel}
+  \end{minipage}
+  \par\vspace{0.8em}
+  {\small\color{corCinza}Plano B: capturas nos slides de apoio ao final.}
+\end{frame}
+
+% =============================================================================
+% 18. Limitações (1:15) — artigo §6, 3.º parágrafo (conclusao.tex:8): 10 limitações
+%     (a 4.ª é nova na v5; a interface foi para o fim, em destaque). Agrupadas em 6 blocos;
+%     o número entre parênteses é a ordem do artigo.
+% =============================================================================
+\begin{frame}{Limitações}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \textbf{Estatísticas}
+      \begin{itemize}
+        \item (1) Indígena pequeno (47--52 no teste): TPR instável
+        \item (2) IC com modelo fixo: sem a variabilidade do treino
+      \end{itemize}
+      \textbf{Escopo do modelo}
+      \begin{itemize}
+        \item (3) Usa raça/cor; hiperparâmetros na borda de grade compacta
+        \item (4) Comparação com LR e RF: também na borda; só pontual, sem IC nem SHAP
+      \end{itemize}
+      \textbf{Interpretação}
+      \begin{itemize}
+        \item (5) SHAP é associativo, não causal
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Alvo e comparabilidade}
+      \begin{itemize}
+        \item (6) Alvo relativo: não é proficiência absoluta nem aprovação
+        \item (7) Comparabilidade limitada entre edições
+      \end{itemize}
+      \textbf{Dados}
+      \begin{itemize}
+        \item (8) Moda em 2020: perfil que não representa os NI; a NI não mudou os alertas (só 2020; 88 NI)
+      \end{itemize}
+      \textbf{Engenharia e avaliação}
+      \begin{itemize}
+        \item (9) Tempo e memória em produção não medidos (72/72 $<$ 2 s localmente)
+        \item (10) Interface sem avaliação com usuários $\Rightarrow$ uso \textbf{mediado}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% 19. Conclusão (1:15) — artigo §6 (conclusao.tex:4 resposta; :6 contribuições; :10 futuros; :12 fecho)
+% =============================================================================
+\begin{frame}{Conclusão}
+  \begin{block}{Resposta à pergunta}
+    \textbf{Afirmativa, com as ressalvas}: a ferramenta detectou, quantificou e explicou vieses de raça/cor e renda e foi sensível a vieses aos quais a AUC-ROC pouco respondeu.
+  \end{block}
+  \vspace{0.4em}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \textbf{Tecnológica}\par Artefato público, desacoplado e portável, viável com infraestrutura mínima.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{Empírica}\par Regra dos 4/5 violada (o mesmo número de alertas em 3 algoritmos); amplificação robusta; exclusão digital com peso crescente.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{Metodológica}\par Injeção com controle negativo pareado e efeito líquido.
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  {\footnotesize\color{corCinza}Futuro: \textit{bootstrap} com retreino e mais minorias; categoria NI como estratégia principal; modelo sem raça (\textit{proxies}); mitigação; interseccionalidade; auditoria completa (IC e SHAP) de outros algoritmos, alvos e bases; medição em produção; avaliação com usuários.}
+\end{frame}
+
+% =============================================================================
+% 20. Encerramento
+% =============================================================================
+\begin{frame}[plain]
+  \centering
+  {\usebeamercolor[fg]{title}\Huge\bfseries Obrigado!}\par\vspace{1em}
+  {\large Perguntas?}\par\vspace{1.5em}
+  \begin{minipage}[t]{0.4\textwidth}\centering
+    \qrcode[height=3.6cm,level=M]{https://auditeduxai.streamlit.app/}\par\vspace{0.2em}
+    {\small\textbf{Painel}}\par{\scriptsize\texttt{auditeduxai.streamlit.app}}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.4\textwidth}\centering
+    \qrcode[height=3.6cm,level=M]{https://github.com/rbrtotavio/audit_edu_xai}\par\vspace{0.2em}
+    {\small\textbf{Código (GitHub)}}\par{\scriptsize\texttt{github.com/rbrtotavio/audit\_edu\_xai}}
+  \end{minipage}\par\vspace{0.6em}
+  {\small\color{corCinza}\cfgAutor}\par\vspace{0.6em}
+  {\scriptsize\color{corCinza}Uso de IA generativa (Claude, Anthropic) declarado na Seção 7 do artigo.}
+\end{frame}
+
+% =============================================================================
+% APOIO (não apresentados; usar em perguntas e como plano B da demo)
+% =============================================================================
+\appendix
+
+% Fonte: tab_desempenho.tex (model_metrics_{ano}.parquet)
+\begin{frame}{Apoio: desempenho do modelo-alvo (teste)}
+  \centering\small
+  \begin{tabular}{lcccccc}
+    \toprule
+    Edição & Acurácia & Precisão & Recall & F1 & AUC-ROC & Hiperparâmetros \\ \midrule
+    2019 & 0,6842 & 0,7000 & 0,6490 & 0,6736 & 0,7511 & 100 / 3 / 0,10 \\
+    2020 & 0,6825 & 0,6926 & 0,6584 & 0,6751 & 0,7475 & 100 / 3 / 0,10 \\
+    2021 & 0,6822 & 0,6868 & 0,6673 & 0,6769 & 0,7480 & 100 / 3 / 0,10 \\
+    \bottomrule
+  \end{tabular}\par\vspace{1em}
+  Grade: árvores \{50, 100\} $\times$ profundidade \{3, 5\} $\times$ taxa \{0,05; 0,1\}. Vencedor na borda nas 3 edições.
+  \fonte{artigo, Tabela 2.}
+\end{frame}
+
+\begin{frame}{Apoio: TPR e FPR por raça/cor}
+  \centering
+  \includegraphics[width=0.85\textwidth]{../../article/figuras/resultados/fig_tpr_fpr_raca.pdf}
+  \fonte{artigo, Figura 3.}
+\end{frame}
+
+% Fonte: tab_qualidade_dados.tex (data_quality.parquet); perfil da moda de 2020: metodologia.tex:13;
+%        faixa B 2020 no teste: total_count 2.998 (moda) x 2.910 (NI) em sensitivity_ni_fairness_2020.parquet
+%        (NÃO está no artigo: dizer "no Parquet da análise de sensibilidade").
+\begin{frame}{Apoio: ausentes, moda e a categoria NI}
+  \centering\footnotesize
+  \begin{tabular}{cccccc}
+    \toprule
+    Edição & Presentes & Quest.\ em branco & \% & Teste/base & Menor margem da moda \\ \midrule
+    2019 & 3.701.910 & 0 & 0,00\% & 0,27\% & Q006 (12.668) \\
+    2020 & 2.588.681 & 27.377 & 1,06\% & 0,39\% & Q024 (47.606) \\
+    2021 & 2.238.107 & 1 & 0,00\% & 0,45\% & raça/cor (66.595) \\
+    \bottomrule
+  \end{tabular}\par\vspace{0.5em}
+  \begin{itemize}\setlength\itemsep{0.15em}
+    \item Sem vazamento de rótulo; moda robusta à remoção do teste (margem $>$ 10.000). Valores da tabela (margem, teste/base): só no Parquet.
+    \item Com a moda, os 88 NI do teste de 2020 entram na faixa B: 2.998 pessoas com a moda, 2.910 com a NI (Parquet da análise).
+    \item Proporção NI por raça/cor: 0,99\% (Branca) a 1,45\% (não declarada); Indígena: 1 em 270. Na renda, não dá para examinar: falta a própria Q006.
+    \item Grupo NI: DI 0,875 (IC95\% [0,800; 0,943]), TPR 0,891, FPR 0,857.
+  \end{itemize}
+  \fonte{artigo, §3.1 e §5.6; \texttt{data\_quality.parquet}; \texttt{sensitivity\_ni\_*\_2020.parquet}.}
+\end{frame}
+
+% Fonte: tab_amplificacao_renda.tex (gerada; fora do artigo) / fairness_metrics_2021.parquet. No artigo (§5.4, último
+%        parágrafo) aparecem A-C, D 2021 (-0,120 [-0,187; -0,062]) e a regra do Delta mecânico;
+%        G 2021 (+0,136) está só nessa tabela gerada e no Parquet, não no artigo.
+\begin{frame}{Apoio: amplificação na renda e o $\Delta$ mecânico}
+  \small
+  \begin{itemize}\setlength\itemsep{0.6em}
+    \item Amplificação com desvantagem robusta: faixas \textbf{A, B, C} nas 3 edições ($\Delta$ de $-$0,322 a $-$0,178) e \textbf{D/2021} ($-$0,120; IC95\% [$-$0,187; $-$0,062]).
+    \item Faixas intermediárias: IC inclui zero na maioria dos casos (exceção: G/2021, atenuação de $+$0,136, que não consta no artigo, só no Parquet).
+    \item Faixas altas: $\Delta<0$ é \textbf{mecânico}. Como a referência é a faixa de maior taxa \textbf{prevista}, $\mathrm{DI}_{\hat y}\le 1$; quando $\mathrm{DI}_y>1$ (até 1,174, no Parquet: Q/2019), $\Delta<0$ obrigatoriamente, sem indicar desvantagem.
+  \end{itemize}
+  \fonte{artigo, §5.4 e nota de rodapé; \texttt{fairness\_metrics\_\{ano\}.parquet}.}
+\end{frame}
+
+% Fonte: tab_app_benchmark.tex (app_benchmark.parquet); artefato.tex:83
+\begin{frame}{Apoio: tempo de resposta da interface (local)}
+  \small
+  \begin{itemize}\setlength\itemsep{0.6em}
+    \item Execução \textit{headless} (AppTest): 1.ª carga com cache vazio $+$ 5 interações, por edição e atributo.
+    \item 1.ª carga: 0,17--0,35 s. Interações: no máximo 0,280 s. \textbf{72 de 72 $<$ 2 s}, sem restrição e com 2 núcleos.
+    \item Aproximação local: produção não medida (a plataforma não divulga os recursos).
+  \end{itemize}
+  \fonte{artigo, §4.4.}
+\end{frame}
+
+% Fonte: model_comparison.parquet (best_params). artigo: conclusao.tex:8 (limitação 4) e resultados.tex:13.
+\begin{frame}{Apoio: comparação de algoritmos, detalhes}
+  \small
+  \begin{itemize}\setlength\itemsep{0.5em}
+    \item Mesma partição, mesma codificação \textit{one-hot}, mesma busca em grade ($k=5$, AUC-ROC), mesmo teste. O XGBoost não foi retreinado: é o modelo de produção.
+    \item Grades: Regressão Logística $C \in \{0{,}1;\ 1;\ 10\}$; Random Forest árvores $\{50, 100\}$ $\times$ profundidade $\{5, 10\}$.
+    \item Escolhidos: LR com $C = 0{,}1$ (2019) e $C = 10$ (2020, 2021); RF com 100 árvores e profundidade 10 nas 3 edições: \textbf{também na borda} (limitação 4).
+    \item AUC: a LR supera o XGBoost por 0,0004 a 0,0023; o RF fica 0,0019 a 0,0058 abaixo.
+    \item Sem IC nem SHAP para LR e RF: a comparação mostra que o \textbf{número} de alertas se repete, mas não ordena os algoritmos quanto à equidade.
+  \end{itemize}
+  \fonte{artigo, §3.2, §5.1, Tabela 3 e §6; \texttt{model\_comparison.parquet}.}
+\end{frame}
+
+% Fonte: artigo §7 (uso_ia.tex:4).
+\begin{frame}{Apoio: uso ético de IA generativa (§7 do artigo)}
+  \small
+  \begin{itemize}\setlength\itemsep{0.45em}
+    \item \textbf{Uma ferramenta:} Claude (Anthropic; Claude Opus 5.5), pelo Claude Code, a partir de 7/11/2026. Sem outra ferramenta de IA generativa e sem uso anterior a essa data.
+    \item \textbf{Auxiliou em:} código do \textit{pipeline} e do painel; infraestrutura; redação e revisão do texto; busca e conferência de referências; revisão crítica e conferência dos números; capturas do painel; material de estudo para a defesa.
+    \item \textbf{Dos autores:} concepção, problema e objetivos; parâmetros metodológicos; aprovação das versões do texto e do código.
+    \item \textbf{Números:} gerados pela execução do código sobre os microdados; tabelas geradas por \textit{script}; conferidos por recálculo independente (também com a ferramenta) e revisados pelos autores.
+    \item A ferramenta \textbf{não é autora}; os autores respondem integralmente pelo conteúdo.
+  \end{itemize}
+  \fonte{artigo, Seção 7.}
+\end{frame}
+
+% --- Plano B da demonstração: capturas (Figura 2 do artigo e demais capturas de article/figuras/) ---------
+% As capturas são altas; trim (esq. inf. dir. sup., em px = bp) mostra a parte relevante.
+\begin{frame}{Plano B: indicadores e equidade (ENEM 2020, raça/cor)}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio,trim=370 1125 70 210,clip]{../../article/figuras/dashboard_equidade.png}
+\end{frame}
+
+\begin{frame}{Plano B: amplificação e aviso de fronteira}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio,trim=370 490 70 1060,clip]{../../article/figuras/dashboard_equidade.png}
+\end{frame}
+
+\begin{frame}{Plano B: explicabilidade global}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio,trim=370 320 70 520,clip]{../../article/figuras/dashboard_shap.png}
+\end{frame}
+
+\begin{frame}{Plano B: explicação de um candidato}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio,trim=370 150 70 600,clip]{../../article/figuras/dashboard_local.png}
+\end{frame}
+
+\begin{frame}{Plano B: injeção sintética de viés (Parda, 2020)}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio,trim=370 50 70 640,clip]{../../article/figuras/dashboard_injecao.png}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,51 @@
+% =============================================================================
+% config.tex — TUDO o que muda com o modelo institucional fica AQUI.
+% (cores, logos, fonte, dados da capa, banca e versão curta de ~20 min)
+% =============================================================================
+
+% --- Base: ARTIGO SBC (artigo_sbc/, commit c9f71d0).
+% --- Versão: \versaocurtatrue gera a versão de ~20 min (a da defesa; omite os slides marcados
+%     [CORTE-20]: Lacuna, Renda e Uso por não especialistas).
+%     \versaocurtafalse = versão de ~25 min.
+%     Para gerar as duas sem editar nada (ver README.md desta pasta):
+%       xelatex -jobname=apresentacao_20min "\def\FORCARCURTA{}\input{apresentacao}"
+\newif\ifversaocurta
+\ifdefined\FORCARCURTA \versaocurtatrue \else \versaocurtafalse \fi
+
+% --- Dados da capa ---------------------------------------------------------
+% Título idêntico ao do artigo SBC (artigo_sbc/main.tex, \title). O artigo tem dois
+% autores: o aluno e a orientadora (coautora). Na defesa, quem apresenta é o aluno.
+\newcommand{\cfgTitulo}{Desenvolvimento de uma Ferramenta de Software para Auditoria Algorítmica e Detecção de Vieses em Modelos Preditivos do ENEM}
+\newcommand{\cfgSubtitulo}{AuditEdu-XAI}
+\newcommand{\cfgAutor}{Roberto Otávio Pereira Leite}
+\newcommand{\cfgOrientador}{Orientadora: Profa. Roberta Macêdo Marques Gouveia} % (coautora do artigo)
+\newcommand{\cfgArtigo}{Artigo (template SBC): Leite e Gouveia, 2026} % linha da capa
+\newcommand{\cfgInstituicao}{Bacharelado em Sistemas de Informação --- DEINFO/UFRPE}
+
+% --- Banca -----------------------------------------------------------------
+% Se a coordenação pedir "presidente da banca", troque "(orientadora)" por "(orientadora, presidente)".
+\newcommand{\cfgBancaA}{Profa. Roberta Macêdo Marques Gouveia (orientadora)}
+\newcommand{\cfgBancaB}{Prof. Nicolas Melo de Oliveira (BSI/UFRPE)}
+\newcommand{\cfgData}{Recife, 17 de dezembro de 2026 --- defesa remota (Google Meet)}
+
+% --- Logos (caminho relativo a apresentacao/slides/; trocar aqui) ----------
+% O artigo v5 retirou os logos da p. 1 a pedido da orientadora (o TCC usará a capa
+% padronizada do BSI, já aplicada ao artigo em 01/12, commit 74bbc2f). Nos slides eles podem
+% ficar; se o modelo do BSI trouxer logos próprios, troque aqui.
+\newcommand{\cfgLogoA}{../../article/figuras/logo_ufrpe_horizontal.png}
+\newcommand{\cfgLogoB}{../../article/figuras/logo_bsi.pdf}
+
+% --- Cores (paleta sóbria; trocar aqui para o padrão institucional) --------
+\definecolor{corPrincipal}{HTML}{1F3A5F}   % azul-escuro: títulos e barras
+\definecolor{corDestaque}{HTML}{C0392B}    % vermelho: alertas / números-chave
+\definecolor{corSuave}{HTML}{EEF2F7}       % fundo de caixas
+\definecolor{corTexto}{HTML}{222222}
+\definecolor{corCinza}{HTML}{6B7280}
+
+% --- Fonte (Fira Sans, distribuída com o TeX Live) -------------------------
+\setsansfont{FiraSans}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-SemiBold,
+  ItalicFont     = *-Italic,
+  BoldItalicFont = *-SemiBoldItalic]

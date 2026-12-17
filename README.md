@@ -6,6 +6,7 @@ Trabalho de Conclusão de Curso do Bacharelado em Sistemas de Informação da UF
 
 - **Dashboard público:** https://auditeduxai.streamlit.app/ (hiberna após 12 h sem acesso; o primeiro acesso leva alguns segundos)
 - **Artigo:** [`artigo_sbc/main.pdf`](artigo_sbc/main.pdf)
+- **Slides da defesa (17/12/2026):** [`apresentacao/slides/apresentacao_20min.pdf`](apresentacao/slides/apresentacao_20min.pdf)
 
 ---
 
@@ -56,6 +57,7 @@ audit_edu_xai/
 ├── models/                       # Pipelines XGBoost serializados (.joblib)
 ├── app.py                        # Dashboard Streamlit (só lê data/outputs/*.parquet)
 ├── artigo_sbc/                   # Artigo no modelo SBC (texto principal do TCC) e PDF compilado
+├── apresentacao/slides/          # Slides da defesa (Beamer/XeLaTeX) e PDF da versão apresentada
 ├── article/                      # Versão em monografia (abnTeX2, não mais mantida); tabelas e figuras geradas
 │   └── scripts/gerar_resultados.py  # Gera article/tabelas/*.tex e article/figuras/resultados/* a partir dos Parquets
 ├── requirements.txt              # Dependências do dashboard (Streamlit Cloud e Docker)
